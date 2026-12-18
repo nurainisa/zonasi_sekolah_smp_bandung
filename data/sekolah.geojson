@@ -1,0 +1,853 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-15T11:29:36Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "relation/21119767",
+      "properties": {
+        "@id": "relation/21119767",
+        "amenity": "school",
+        "education": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 18 Bandung",
+        "type": "multipolygon",
+        "wikidata": "Q19740034",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6417046,
+          -6.9517854
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/31288438",
+      "properties": {
+        "@id": "node/31288438",
+        "amenity": "school",
+        "name": "SMPN 5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.614526,
+          -6.9147418
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/95610601",
+      "properties": {
+        "@id": "way/95610601",
+        "amenity": "school",
+        "name": "SMPN 28",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.625811,
+          -6.9375199
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/123347144",
+      "properties": {
+        "@id": "way/123347144",
+        "addr:city": "Bandung",
+        "addr:full": "Jl. Sadang luhur XI",
+        "amenity": "school",
+        "name": "SMP Negeri 19 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.622113,
+          -6.886069
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/155190710",
+      "properties": {
+        "@id": "way/155190710",
+        "amenity": "school",
+        "name": "SMP Negeri 12",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5933713,
+          -6.8659447
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/183181311",
+      "properties": {
+        "@id": "way/183181311",
+        "amenity": "school",
+        "name": "SMPN 5",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.614572,
+          -6.9146149
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/344183512",
+      "properties": {
+        "@id": "way/344183512",
+        "addr:city": "Bandung",
+        "addr:housenumber": "23",
+        "addr:postcode": "40115",
+        "addr:street": "Jalan Ambon",
+        "amenity": "school",
+        "name": "SMP Negeri 7 Bandung",
+        "source": "S2City_POI_2022",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6185395,
+          -6.9069802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/411970287",
+      "properties": {
+        "@id": "way/411970287",
+        "addr:city": "Bandung",
+        "addr:full": "Jl. Cimanuk No. 1, Citarum, Bandung Wetan",
+        "addr:street": "Jalan Cimanuk",
+        "amenity": "school",
+        "building": "school",
+        "building:condition": "good",
+        "building:levels": "2",
+        "name": "SMP Negeri 44 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6200161,
+          -6.9051947
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/513529969",
+      "properties": {
+        "@id": "way/513529969",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 6 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6017723,
+          -6.9186009
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/519065838",
+      "properties": {
+        "@id": "way/519065838",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 29 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5864257,
+          -6.8607152
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/530032578",
+      "properties": {
+        "@id": "way/530032578",
+        "addr:full": "Jalan Sarimanah Blok 23, Sarijadi, Sukajadi, Kota Bandung",
+        "amenity": "school",
+        "name": "SMPN 26 Bandung",
+        "school:type_idn": "smp",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5771568,
+          -6.8826394
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/530037889",
+      "properties": {
+        "@id": "way/530037889",
+        "addr:city": "Bandung",
+        "addr:full": "Jl Wastukencana No 75A",
+        "amenity": "school",
+        "name": "SMPN 40 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6066207,
+          -6.9055014
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/632540079",
+      "properties": {
+        "@id": "way/632540079",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 10 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6059305,
+          -6.9291657
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/633138115",
+      "properties": {
+        "@id": "way/633138115",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMPN 38 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5913805,
+          -6.9576408
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/635734488",
+      "properties": {
+        "@id": "way/635734488",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 21 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5801919,
+          -6.9456489
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/639862169",
+      "properties": {
+        "@id": "way/639862169",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 22 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6336465,
+          -6.9119586
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/639894004",
+      "properties": {
+        "@id": "way/639894004",
+        "amenity": "school",
+        "building": "yes",
+        "name": "SMP Negeri 51 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6802294,
+          -6.9645611
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/769024630",
+      "properties": {
+        "@id": "way/769024630",
+        "amenity": "school",
+        "building": "school",
+        "name": "SMP Negeri 30 Kota Bandung",
+        "source": "POI_WRI_Survey_2023",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6460364,
+          -6.9361444
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/779076134",
+      "properties": {
+        "@id": "way/779076134",
+        "amenity": "school",
+        "name": "SMPN 13 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6227852,
+          -6.9355797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1059993466",
+      "properties": {
+        "@id": "way/1059993466",
+        "addr:full": "Jl. Ambon No. 23, Citarum, Bandung Wetan",
+        "amenity": "school",
+        "building": "school",
+        "building:condition": "good",
+        "building:levels": "3",
+        "name": "SMPN 7 BANDUNG",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6186106,
+          -6.9069411
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1059993467",
+      "properties": {
+        "@id": "way/1059993467",
+        "addr:city": "Bandung",
+        "addr:street": "Jalan Cimanuk",
+        "amenity": "school",
+        "name": "SMPN 44 BANDUNG",
+        "source": "S2City_POI_2022",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6198721,
+          -6.9051889
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1060417243",
+      "properties": {
+        "@id": "way/1060417243",
+        "addr:city": "Bandung",
+        "addr:full": "Jalan Dago Pojok No. 12 Bandung",
+        "amenity": "school",
+        "name": "SMP Negeri 35",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6167156,
+          -6.8744059
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1061010859",
+      "properties": {
+        "@id": "way/1061010859",
+        "addr:city": "Bandung",
+        "addr:full": "Jl. Babakan Tarogong",
+        "amenity": "school",
+        "name": "SMPN 33 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "sma",
+        "source": "S2City_POI_2022",
+        "wheelchair": "limited",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.589911,
+          -6.9283047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1061419451",
+      "properties": {
+        "@id": "way/1061419451",
+        "addr:city": "Bandung",
+        "addr:full": "Jalan Sukamulya No. 33",
+        "amenity": "school",
+        "name": "SMP Negeri 24 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "limited",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5866658,
+          -6.9361607
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1061698487",
+      "properties": {
+        "@id": "way/1061698487",
+        "addr:city": "Bandung",
+        "addr:full": "Kp Pasirkaliki Barat",
+        "amenity": "school",
+        "name": "SMP Negeri 63 Bandung",
+        "operator:type": "government",
+        "school:type_idn": "smp",
+        "source": "S2City_POI_2022",
+        "wheelchair": "yes",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6256983,
+          -6.8925634
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1162131409",
+      "properties": {
+        "@id": "way/1162131409",
+        "amenity": "school",
+        "name": "SMP Negeri 25 Bandung",
+        "source": "POI_WRI_Survey_2023",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6009437,
+          -6.9255904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1162174587",
+      "properties": {
+        "@id": "way/1162174587",
+        "amenity": "school",
+        "name": "SMP Negeri 30 Kota Bandung",
+        "source": "POI_WRI_Survey_2023",
+        "wheelchair": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6449212,
+          -6.9406015
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1195172986",
+      "properties": {
+        "@id": "way/1195172986",
+        "addr:city": "Bandung",
+        "addr:country": "ID",
+        "addr:housenumber": "139",
+        "addr:postcode": "40275",
+        "addr:province": "Jawa Barat",
+        "addr:street": "Jalan Binong Jati",
+        "addr:subdistrict": "Turangga",
+        "addr:village": "Binong",
+        "amenity": "school",
+        "education": "school",
+        "isced:level": "2",
+        "landuse": "education",
+        "name": "SMP Negeri 31 Kota Bandung",
+        "official_name": "Sekolah Menengah Pertama 31 Kota Bandung",
+        "short_name": "SMPN 31 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6404787,
+          -6.9383456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1370426949",
+      "properties": {
+        "@id": "way/1370426949",
+        "amenity": "school",
+        "grades": "6-9",
+        "name": "SMP Negeri 34 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6258869,
+          -6.9503626
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1382263622",
+      "properties": {
+        "@id": "way/1382263622",
+        "amenity": "school",
+        "name": "SMP Negeri 14 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6304253,
+          -6.9081834
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1382354194",
+      "properties": {
+        "@id": "way/1382354194",
+        "addr:city": "Bandung",
+        "addr:street": "Jalan Kautamaan Istri",
+        "amenity": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 43 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6067972,
+          -6.9254381
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1382606727",
+      "properties": {
+        "@id": "way/1382606727",
+        "amenity": "school",
+        "name": "SMP Negeri 2 Bandung",
+        "wikidata": "Q19740064",
+        "wikipedia": "id:SMP Negeri 2 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.614324,
+          -6.9139106
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1382616638",
+      "properties": {
+        "@id": "way/1382616638",
+        "addr:city": "Bandung",
+        "addr:housenumber": "12",
+        "addr:street": "Jl. Kesatriaan, Arjuna, Cicendo",
+        "amenity": "school",
+        "name": "SMP Negeri 1 Bandung",
+        "wikidata": "Q12510869",
+        "wikipedia": "id:SMP Negeri 1 Bandung Tulungagung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5966167,
+          -6.9116918
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1409981513",
+      "properties": {
+        "@id": "way/1409981513",
+        "amenity": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 41 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5901145,
+          -6.9153568
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1463721639",
+      "properties": {
+        "@id": "way/1463721639",
+        "amenity": "school",
+        "education": "school",
+        "name": "SMP Negeri 9 Bandung",
+        "wikidata": "Q19748410",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.596873,
+          -6.9087972
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1465244542",
+      "properties": {
+        "@id": "way/1465244542",
+        "amenity": "school",
+        "education": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 4 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.626075,
+          -6.920943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1465244546",
+      "properties": {
+        "@id": "way/1465244546",
+        "amenity": "school",
+        "education": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 20 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6262222,
+          -6.9194636
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1547322519",
+      "properties": {
+        "@id": "way/1547322519",
+        "amenity": "school",
+        "education": "school",
+        "grades": "7-9",
+        "name": "SMP Negeri 3 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6051963,
+          -6.9292472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1579820952",
+      "properties": {
+        "@id": "way/1579820952",
+        "amenity": "school",
+        "education": "school",
+        "name": "SMPN 36 Bandung",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5738955,
+          -6.9419913
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4329650788",
+      "properties": {
+        "@id": "node/4329650788",
+        "addr:city": "Bandung",
+        "addr:housenumber": "89",
+        "addr:street": "Jl. Setiabudhi",
+        "amenity": "school",
+        "name": "SMPN 15 Bandung"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5957186,
+          -6.8745529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4370600241",
+      "properties": {
+        "@id": "node/4370600241",
+        "amenity": "school",
+        "name": "SMPN 11 Bandung"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6083018,
+          -6.9348195
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9814216609",
+      "properties": {
+        "@id": "node/9814216609",
+        "amenity": "school",
+        "name": "SMP Negeri 39 Bandung"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5687129,
+          -6.9425114
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9814361947",
+      "properties": {
+        "@id": "node/9814361947",
+        "amenity": "school",
+        "name": "SMPN 17 Bandung"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.6729219,
+          -6.9067402
+        ]
+      }
+    }
+  ]
+}

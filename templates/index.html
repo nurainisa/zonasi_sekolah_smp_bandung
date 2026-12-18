@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>ZonaSMP Bandung — Peta Zonasi Sekolah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 1.5 8.5 12 14l8.5-4.45V16h2V8.5L12 3Z" fill="currentColor"/><path d="M5.5 12.2v3.6C7.2 17.8 9.5 19 12 19s4.8-1.2 6.5-3.2v-3.6L12 15.6l-6.5-3.4Z" fill="currentColor" opacity=".6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M4 16 16 4l4 4L8 20l-4-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3Z" fill="currentColor"/><path d="M6 11v4c1.6 1.6 3.7 2.5 6 2.5s4.4-.9 6-2.5v-4l-6 3-6-3Z" fill="currentColor"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3v-9Z" fill="currentColor"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Zm6-2v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3 4 21m12-18 4 18M12 4v3m0 4v3m0 4v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg><use href="#i-logo"/></svg></span>
+    <div>
+      <strong>ZonaSMP Bandung</strong>
+      <small>Sistem Informasi Geografis Zonasi Sekolah</small>
+    </div>
+  </div>
+  <nav class="topnav">
+    <span>Kelompok 7</span>
+    <span class="dot"></span>
+    <span>PostgreSQL · PostGIS · Flask</span>
+  </nav>
+  <div id="status-db" class="pill">Menghubungkan…</div>
+</header>
+
+<div class="app">
+  <nav class="rail" aria-label="Menu">
+    <button class="rail-btn active" data-tab="ringkasan" title="Ringkasan"><svg><use href="#i-home"/></svg><span>Ringkasan</span></button>
+    <button class="rail-btn" data-tab="lapisan" title="Lapisan"><svg><use href="#i-layers"/></svg><span>Lapisan</span></button>
+    <button class="rail-btn" data-tab="zonasi" title="Zonasi"><svg><use href="#i-target"/></svg><span>Zonasi</span></button>
+    <button class="rail-btn" data-tab="terdekat" title="Terdekat"><svg><use href="#i-pin"/></svg><span>Terdekat</span></button>
+    <button class="rail-btn" data-tab="jarak" title="Jarak"><svg><use href="#i-ruler"/></svg><span>Jarak</span></button>
+    <button class="rail-btn" data-tab="kecamatan" title="Wilayah"><svg><use href="#i-chart"/></svg><span>Wilayah</span></button>
+  </nav>
+
+  <aside class="panel">
+    <!-- RINGKASAN -->
+    <section class="tab active" data-tab="ringkasan">
+      <div class="hero">
+        <p class="eyebrow">Selamat datang</p>
+        <h1>Temukan sekolah dalam jangkauan setiap calon siswa</h1>
+        <p>Analisis spasial SMP negeri dan rumah calon siswa di seluruh kecamatan Kota Bandung.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Cakupan zonasi 3 km</h2><span class="tag">Simulasi</span></div>
+        <div class="ring-wrap">
+          <div class="ring" id="ck-ring"><div><b id="ck-persen">–</b><small>terjangkau</small></div></div>
+          <ul class="ring-legend">
+            <li><i class="sw green"></i><span><b id="ck-ya">–</b> rumah dalam radius</span></li>
+            <li><i class="sw red"></i><span><b id="ck-tidak">–</b> rumah di luar zona</span></li>
+          </ul>
+        </div>
+        <button class="btn ghost full" data-goto="lapisan" data-check="ly-luar">Sorot rumah di luar zona</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Mulai analisis</h2></div>
+        <button class="action" data-goto="zonasi"><span class="a-ic" style="--c:#0079c1"><svg><use href="#i-target"/></svg></span><span><b>Zona radius sekolah</b><small>Hitung rumah dalam radius tertentu</small></span></button>
+        <button class="action" data-goto="terdekat"><span class="a-ic" style="--c:#7c3aed"><svg><use href="#i-pin"/></svg></span><span><b>Sekolah terdekat</b><small>Klik titik mana saja di peta</small></span></button>
+        <button class="action" data-goto="jarak"><span class="a-ic" style="--c:#db2777"><svg><use href="#i-ruler"/></svg></span><span><b>Jarak rumah ke sekolah</b><small>Jarak geodesik dalam meter</small></span></button>
+      </div>
+    </section>
+
+    <!-- LAPISAN -->
+    <section class="tab" data-tab="lapisan">
+      <h2 class="tab-title">Lapisan peta</h2>
+      <p class="sub">Atur data yang tampil di peta.</p>
+      <div class="card">
+        <label class="toggle"><span class="t-ic" style="--c:#1e40af"><svg><use href="#i-map"/></svg></span><span>Batas kecamatan</span><input type="checkbox" id="ly-kecamatan" checked><i></i></label>
+        <label class="toggle"><span class="t-ic" style="--c:#2563eb"><svg><use href="#i-chart"/></svg></span><span>Warna jumlah rumah</span><input type="checkbox" id="ly-choropleth"><i></i></label>
+        <label class="toggle"><span class="t-ic" style="--c:#d97706"><svg><use href="#i-road"/></svg></span><span>Jalan utama</span><input type="checkbox" id="ly-jalan"><i></i></label>
+        <label class="toggle"><span class="t-ic" style="--c:#0079c1"><svg><use href="#i-school"/></svg></span><span>Sekolah</span><input type="checkbox" id="ly-sekolah" checked><i></i></label>
+        <label class="toggle"><span class="t-ic" style="--c:#f59e0b"><svg><use href="#i-house"/></svg></span><span>Rumah calon siswa</span><input type="checkbox" id="ly-rumah" checked><i></i></label>
+        <label class="toggle"><span class="t-ic" style="--c:#dc2626"><svg><use href="#i-house"/></svg></span><span>Rumah di luar zona 3 km</span><input type="checkbox" id="ly-luar"><i></i></label>
+      </div>
+      <div id="legend-choropleth" class="card legend hidden"></div>
+    </section>
+
+    <!-- ZONASI -->
+    <section class="tab" data-tab="zonasi">
+      <h2 class="tab-title">Zona radius sekolah</h2>
+      <p class="sub">Pilih sekolah dan radius. Rumah di dalam zona ditandai hijau.</p>
+      <div class="card">
+        <label class="field"><span>Sekolah</span><select id="zn-sekolah"></select></label>
+        <label class="field"><span>Radius <b class="radius-val"><span id="zn-radius-label">1.500</span> m</b></span>
+          <input type="range" id="zn-radius" min="100" max="3000" step="100" value="1500">
+          <span class="range-scale"><small>100 m</small><small>3.000 m</small></span>
+        </label>
+        <div class="row">
+          <button id="zn-tampil" class="btn primary">Tampilkan zona</button>
+          <button id="zn-hapus" class="btn ghost">Hapus</button>
+        </div>
+      </div>
+      <div id="zn-hasil" class="card result"></div>
+      <div class="card" id="zn-ranking-box">
+        <div class="card-head"><h2>Peringkat sekolah</h2><span class="tag">radius <span id="zn-rank-radius">1.500</span> m</span></div>
+        <div class="table-wrap"><table id="zn-ranking"><thead><tr><th>#</th><th>Sekolah</th><th>Rumah</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TERDEKAT -->
+    <section class="tab" data-tab="terdekat">
+      <h2 class="tab-title">Sekolah terdekat</h2>
+      <p class="sub">Klik di mana saja pada peta. Sistem mencari 3 sekolah terdekat (KNN) dan kecamatan titik tersebut.</p>
+      <div id="tk-hasil" class="card result"><div class="empty"><svg><use href="#i-pin"/></svg><p>Belum ada titik dipilih. Klik peta untuk memulai.</p></div></div>
+    </section>
+
+    <!-- JARAK -->
+    <section class="tab" data-tab="jarak">
+      <h2 class="tab-title">Jarak rumah ke sekolah</h2>
+      <p class="sub">Isi ID rumah atau klik titik rumah di peta.</p>
+      <div class="card">
+        <label class="field"><span>ID rumah (1–500)</span><input type="number" id="jr-rumah" min="1" step="1" placeholder="contoh: 12"></label>
+        <label class="field"><span>Sekolah tujuan</span><select id="jr-sekolah"></select></label>
+        <button id="jr-hitung" class="btn primary full">Hitung jarak</button>
+      </div>
+      <div id="jr-hasil" class="card result"></div>
+    </section>
+
+    <!-- KECAMATAN -->
+    <section class="tab" data-tab="kecamatan">
+      <h2 class="tab-title">Rumah per kecamatan</h2>
+      <p class="sub">Jumlah rumah calon siswa di tiap kecamatan (point-in-polygon). Klik baris untuk memperbesar peta.</p>
+      <div class="card"><div class="bars" id="kc-tabel"></div></div>
+    </section>
+
+    <footer class="foot">Data © OpenStreetMap contributors (ODbL). Rumah adalah data sintetik. Hasil zonasi merupakan simulasi, bukan aturan resmi penerimaan siswa.</footer>
+  </aside>
+
+  <main class="map-area">
+    <div class="kpis">
+      <div class="kpi"><span class="k-ic" style="--c:#0079c1"><svg><use href="#i-school"/></svg></span><div><b id="st-sekolah">–</b><small>Sekolah</small></div></div>
+      <div class="kpi"><span class="k-ic" style="--c:#f59e0b"><svg><use href="#i-house"/></svg></span><div><b id="st-rumah">–</b><small>Calon siswa</small></div></div>
+      <div class="kpi"><span class="k-ic" style="--c:#16a34a"><svg><use href="#i-map"/></svg></span><div><b id="st-kecamatan">–</b><small>Kecamatan</small></div></div>
+      <div class="kpi"><span class="k-ic" style="--c:#7c3aed"><svg><use href="#i-road"/></svg></span><div><b id="st-jalan">–</b><small>Ruas jalan</small></div></div>
+    </div>
+    <div id="map"></div>
+    <div class="basemaps" id="basemaps">
+      <button data-bm="berwarna" class="active">Berwarna</button>
+      <button data-bm="jalan">Jalan</button>
+      <button data-bm="topografi">Topografi</button>
+      <button data-bm="satelit">Satelit</button>
+    </div>
+    <div class="map-legend">
+      <div><i class="lg-school"><svg><use href="#i-school"/></svg></i>Sekolah</div>
+      <div><i class="lg-dot" style="--c:#f59e0b"></i>Rumah</div>
+      <div><i class="lg-dot" style="--c:#16a34a"></i>Dalam zona</div>
+      <div><i class="lg-dot" style="--c:#dc2626"></i>Luar 3 km</div>
+    </div>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
