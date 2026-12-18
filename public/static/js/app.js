@@ -144,7 +144,7 @@ async function cekKoneksi() {
   const el = $('status-db');
   try {
     const d = await api('/test-db');
-    el.textContent = 'Terhubung · ' + d.database + ' · PostGIS ' + String(d.postgis).split(' ')[0];
+    el.textContent = 'Database terhubung';
     el.className = 'pill ok';
     return true;
   } catch (err) {
