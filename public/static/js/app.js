@@ -84,6 +84,11 @@ const state = {
   choropleth: false,
 };
 
+function susunLapisan() {
+  layers.jalan.bringToBack();
+  layers.kecamatan.bringToBack();
+}
+
 // ---------- Gaya ----------
 const WARNA_RUMAH = '#f59e0b';
 const WARNA_ZONA = '#17b26a';
@@ -177,6 +182,13 @@ async function muatKecamatan() {
   layers.kecamatan.addTo(map);
   map.fitBounds(layers.kecamatan.getBounds(), { paddingTopLeft: [20, 80], paddingBottomRight: [20, 60] });
 
+  const dunia = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
+  const lubang = data.flatMap((k) => k.geometry.coordinates.map((poligon) => poligon[0].map(([lon, lat]) => [lat, lon])));
+  L.polygon([dunia, ...lubang], { stroke: false, fillColor: '#f2f4f7', fillOpacity: 0.6, interactive: false }).addTo(map);
+  const batas = layers.kecamatan.getBounds().pad(0.2);
+  map.setMaxBounds(batas);
+  map.setMinZoom(map.getBoundsZoom(batas));
+
   const maks = Math.max(1, ...jumlah.map((r) => r.jumlah_rumah));
   const wadah = $('kc-tabel');
   wadah.innerHTML = jumlah.map((r) =>
@@ -193,6 +205,7 @@ async function muatKecamatan() {
     });
   }));
   buatLegenda();
+  susunLapisan();
 }
 
 function buatLegenda() {
@@ -275,6 +288,7 @@ function hubungkanCheckbox(id, layer, sebelumTampil) {
         e.target.disabled = false;
       }
       layer.addTo(map);
+      susunLapisan();
     } else {
       map.removeLayer(layer);
     }
@@ -291,6 +305,7 @@ $('ly-choropleth').addEventListener('change', (e) => {
   layers.kecamatan.setStyle(styleKecamatan);
   $('legend-choropleth').classList.toggle('hidden', !state.choropleth);
   if (state.choropleth && !map.hasLayer(layers.kecamatan)) { $('ly-kecamatan').checked = true; layers.kecamatan.addTo(map); }
+  susunLapisan();
 });
 
 let luarDimuat = false;
