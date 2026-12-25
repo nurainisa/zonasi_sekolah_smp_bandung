@@ -263,6 +263,22 @@ a.btn.primary { color: #fff; }
 .rumahku-pin { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #db2777; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(15, 23, 42, .4); }
 .rumahku-pin svg { width: 15px; height: 15px; }
 
+/* Pop-up konfirmasi */
+.dialog { --c: var(--brand); width: min(400px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 24px 60px rgba(15, 23, 42, .3); }
+.dialog.bahaya { --c: #d92d20; }
+.dialog[open] { animation: muncul .18s ease; }
+.dialog::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(3px); }
+.dialog form { padding: 26px 24px 22px; text-align: center; }
+.dialog .d-ikon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); }
+.dialog .d-ikon svg { width: 28px; height: 28px; }
+.dialog h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+.dialog p { margin: 0; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.dialog .field { margin: 16px 0 0; text-align: left; }
+.dialog .pesan { margin-top: 6px; text-align: left; color: #b42318; }
+.dialog .d-aksi { display: flex; gap: 10px; margin-top: 20px; }
+.dialog .d-aksi .btn { flex: 1; }
+.dialog.bahaya .btn.primary { background: var(--c); border-color: var(--c); box-shadow: 0 4px 10px rgba(217, 45, 32, .25); }
+
 @media (max-width: 1100px) { .menu-akun .nama { display: none; } }
 @media (max-width: 820px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }

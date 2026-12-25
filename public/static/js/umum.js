@@ -34,6 +34,38 @@ function pesan(el, teks, jenis = '') {
   el.className = 'pesan ' + jenis;
 }
 
+// Pop-up konfirmasi pengganti confirm() dan prompt() bawaan browser.
+// Hasilnya null bila dibatalkan, true bila disetujui, atau teks bila `masukan` diisi.
+function tanya({ judul, isi = '', ya = 'Ya', tidak = 'Batal', bahaya = false, gambar = 'i-tanya', masukan = null }) {
+  return new Promise((selesai) => {
+    const d = document.createElement('dialog');
+    d.className = 'dialog' + (bahaya ? ' bahaya' : '');
+    d.setAttribute('aria-labelledby', 'dialog-judul');
+    d.innerHTML = '<form><span class="d-ikon">' + ikon(gambar) + '</span><h2 id="dialog-judul">' + esc(judul) + '</h2>' +
+      (isi ? '<p>' + esc(isi) + '</p>' : '') +
+      (masukan ? '<label class="field"><span>' + esc(masukan.label) + '</span><textarea rows="3" maxlength="300" placeholder="' + esc(masukan.contoh || '') + '">' + esc(masukan.nilai || '') + '</textarea></label><p class="pesan error"></p>' : '') +
+      '<div class="d-aksi">' + (tidak ? '<button type="button" class="btn">' + esc(tidak) + '</button>' : '') + '<button class="btn primary">' + esc(ya) + '</button></div></form>';
+    const teks = d.querySelector('textarea');
+    let hasil = null;
+    d.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (teks && !teks.value.trim()) { d.querySelector('.pesan').textContent = masukan.label + ' wajib diisi.'; teks.focus(); return; }
+      hasil = teks ? teks.value.trim() : true;
+      d.close();
+    });
+    d.querySelector('button[type=button]')?.addEventListener('click', () => d.close());
+    d.addEventListener('mousedown', (e) => { if (e.target === d) d.close(); });   // klik di luar kotak = batal
+    d.addEventListener('close', () => { d.remove(); selesai(hasil); });
+    document.body.append(d);
+    d.showModal();
+    (teks || d.querySelector('button[type=button]') || d.querySelector('.primary')).focus();
+  });
+}
+
+const beriTahu = (teks) => tanya({ judul: 'Terjadi masalah', isi: teks, ya: 'Mengerti', tidak: '' });
+const tanyaHapus = (judul, isi = 'Data yang dihapus tidak bisa dikembalikan.') => tanya({ judul, isi, ya: 'Hapus', bahaya: true, gambar: 'i-hapus' });
+const tanyaKeluar = () => tanya({ judul: 'Keluar dari akun?', isi: 'Kamu perlu masuk lagi untuk memakai fitur akun.', ya: 'Ya, keluar', tidak: 'Tidak jadi', gambar: 'i-keluar' });
+
 function petaDasar() {
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   const esriTile = (svc, opsi = {}) => L.tileLayer(ESRI + svc + '/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, ...opsi });

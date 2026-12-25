@@ -192,7 +192,10 @@ function gambarMenuAkun() {
   $('menu-akun').innerHTML = p
     ? '<span class="nama">' + esc(p.nama) + '</span>' + (p.peran === 'admin' ? '<a class="btn" href="/admin">Admin</a>' : '') + '<button class="btn" id="keluar">Keluar</button>'
     : '<a class="btn primary" href="/login?lanjut=/peta">Masuk</a>';
-  $('keluar')?.addEventListener('click', async () => { await kirim('POST', '/keluar'); location.reload(); });
+  $('keluar')?.addEventListener('click', async () => {
+    if (!(await tanyaKeluar())) return;
+    try { await kirim('POST', '/keluar'); location.reload(); } catch (err) { beriTahu(err.message); }
+  });
 }
 
 const STATUS = { menunggu: ['Menunggu verifikasi', 'kuning'], disetujui: ['Disetujui', 'green'], ditolak: ['Ditolak', 'merah'] };
@@ -223,7 +226,7 @@ $('rk-isi').addEventListener('click', async (e) => {
   const r = state.rumahSaya.find((x) => x.id_rumah === id);
   if (d.lihat) map.setView([r.latitude, r.longitude], 16);
   if (d.dekat) { bukaTab('terdekat'); cariTerdekat(L.latLng(r.latitude, r.longitude)); }
-  if (d.hapus && confirm('Hapus ' + r.kode_calon + '?')) {
+  if (d.hapus && await tanyaHapus('Hapus ' + r.kode_calon + '?')) {
     try {
       await kirim('DELETE', '/saya/rumah/' + id);
       await segarkan();
@@ -258,7 +261,7 @@ async function ubahFavorit(jenis, id) {
     gambarDaftarAkun();
   } catch (err) {
     if (err.status === 401) location.href = '/login?lanjut=/peta';
-    else alert(err.message);
+    else beriTahu(err.message);
   }
 }
 

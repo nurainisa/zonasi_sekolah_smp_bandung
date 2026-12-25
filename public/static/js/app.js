@@ -253,7 +253,7 @@ function hubungkanCheckbox(id, layer, sebelumTampil) {
     if (e.target.checked) {
       if (sebelumTampil) {
         e.target.disabled = true;
-        try { await sebelumTampil(); } catch (err) { alert(err.message); e.target.checked = false; e.target.disabled = false; return; }
+        try { await sebelumTampil(); } catch (err) { beriTahu(err.message); e.target.checked = false; e.target.disabled = false; return; }
         e.target.disabled = false;
       }
       layer.addTo(map);

@@ -153,9 +153,10 @@ def verifikasi(id_rumah):
     if keputusan not in ('disetujui', 'ditolak'):
         raise InputSalah('Keputusan tidak valid')
     catatan = teks(data, 'catatan', 'Alasan penolakan', 300, wajib=keputusan == 'ditolak')
+    # Rumah yang pernah ditolak boleh diputuskan lagi; yang sudah disetujui tidak.
     if not execute('''UPDATE rumah SET status = %s, catatan_admin = %s
-            WHERE id_rumah = %s AND status = 'menunggu' ''', (keputusan, catatan, id_rumah)):
-        raise InputSalah('Rumah ini sudah diverifikasi atau sudah dihapus', 409)
+            WHERE id_rumah = %s AND status IN ('menunggu', 'ditolak')''', (keputusan, catatan, id_rumah)):
+        raise InputSalah('Rumah ini sudah disetujui atau sudah dihapus', 409)
     return jsonify(status=keputusan)
 
 # ---------- Jalan ----------

@@ -61,7 +61,7 @@ function gambarGaris() {
 
 // ---------- Tab dan formulir ----------
 let tabAktif = 'verifikasi';
-const muat = { verifikasi: muatVerifikasi, sekolah: muatSekolah, rumah: () => muatRumah(1), jalan: () => muatJalan(1), kecamatan: muatKecamatan, impor: () => {}, laporan: muatPilihan };
+const muat = { verifikasi: () => muatVerifikasi(1), sekolah: muatSekolah, rumah: () => muatRumah(1), jalan: () => muatJalan(1), kecamatan: muatKecamatan, impor: () => {}, laporan: muatPilihan };
 
 function bukaTab(nama) {
   tabAktif = nama;
@@ -138,24 +138,59 @@ function lencana(n) {
   $('lencana').classList.toggle('hidden', !n);
 }
 
-async function muatVerifikasi() {
-  const d = await api(A + '/rumah?status=menunggu');
+let statusVerifikasi = 'menunggu';
+let halVerifikasi = 1;
+async function muatVerifikasi(hal = halVerifikasi) {
+  halVerifikasi = hal;
+  const status = statusVerifikasi;
+  const d = await api(A + '/rumah?status=' + status + '&halaman=' + hal);
+  if (status !== statusVerifikasi) return;   // tab sudah diganti saat data dimuat
+  if (!d.data.length && hal > 1) return muatVerifikasi(hal - 1);
   antrean = d.data;
   lencana(d.menunggu);
+  const ditolak = status === 'ditolak';
   $('vr-daftar').innerHTML = antrean.map((r) => '<li class="tumpuk"><div><b>' + esc(r.kode_calon) + '</b> <small>dari ' + esc(r.nama_pengguna || '-') + ' (' + esc(r.email_pengguna || '-') + ')</small></div>' +
     '<div>' + esc(r.alamat) + '</div><small>Titik berada di Kec. ' + esc(r.nama_kecamatan || '-') + '</small>' +
-    '<div class="aksi">' + tombol('lihat', r.id_rumah, 'Lihat di peta') + tombol('setuju', r.id_rumah, 'Setujui') + tombol('tolak', r.id_rumah, 'Tolak', 'bahaya') + '</div></li>').join('') || kosong('Tidak ada rumah yang menunggu verifikasi.');
+    (ditolak ? '<div class="error">Alasan ditolak: ' + esc(r.catatan_admin) + '</div>' : '') +
+    '<div class="aksi">' + tombol('lihat', r.id_rumah, 'Lihat di peta') + tombol('setuju', r.id_rumah, 'Setujui') + tombol('tolak', r.id_rumah, ditolak ? 'Ubah alasan' : 'Tolak', 'bahaya') + '</div></li>').join('') ||
+    kosong(ditolak ? 'Tidak ada rumah yang ditolak.' : 'Tidak ada rumah yang menunggu verifikasi.');
+  gambarHalaman('vr-halaman', d, hal, muatVerifikasi);
 }
-const putuskan = async (id, keputusan, catatan) => {
+$('vr-status').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  statusVerifikasi = b.dataset.status;
+  $('vr-status').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+  sorotan.clearLayers();
+  beri('');
+  coba(() => muatVerifikasi(1));
+});
+
+const putuskan = async (id, keputusan, catatan, teks) => {
   await kirim('POST', A + '/rumah/' + id + '/verifikasi', { keputusan, catatan });
   sorotan.clearLayers();
   await muatVerifikasi();
-  beri('Rumah ' + keputusan + '.', 'ok');
+  beri(teks, 'ok');
 };
+const cariAntrean = (id) => antrean.find((x) => x.id_rumah === id);
 saatKlik('vr-daftar', {
-  lihat: (id) => { const r = antrean.find((x) => x.id_rumah === id); sorot(titik(r, r.kode_calon)); },
-  setuju: (id) => putuskan(id, 'disetujui'),
-  tolak: (id) => { const alasan = prompt('Alasan penolakan (dibaca oleh user):'); if (alasan) return putuskan(id, 'ditolak', alasan); },
+  lihat: (id) => { const r = cariAntrean(id); sorot(titik(r, r.kode_calon)); },
+  setuju: async (id) => {
+    const r = cariAntrean(id);
+    // Membatalkan penolakan ditanyakan dulu; antrean biasa cukup satu klik.
+    if (r.status === 'ditolak' && !(await tanya({ judul: 'Setujui ' + r.kode_calon + '?', isi: 'Rumah ini sebelumnya ditolak. Setelah disetujui, titiknya tampil di peta dan ikut dihitung.', ya: 'Setujui', gambar: 'i-check' }))) return;
+    await putuskan(id, 'disetujui', null, r.kode_calon + ' disetujui.');
+  },
+  tolak: async (id) => {
+    const r = cariAntrean(id);
+    const lama = r.status === 'ditolak';
+    const alasan = await tanya({
+      judul: lama ? 'Ubah alasan penolakan' : 'Tolak ' + r.kode_calon + '?', isi: r.alamat, bahaya: true, gambar: 'i-tolak',
+      ya: lama ? 'Simpan alasan' : 'Tolak rumah',
+      masukan: { label: 'Alasan penolakan', contoh: 'Contoh: alamat tidak sesuai dengan titik di peta', nilai: r.catatan_admin },
+    });
+    if (alasan) await putuskan(id, 'ditolak', alasan, lama ? 'Alasan penolakan diperbarui.' : r.kode_calon + ' ditolak.');
+  },
 });
 
 // ---------- Sekolah ----------
@@ -184,7 +219,7 @@ saatKlik('sk-daftar', {
   lihat: (id) => { const s = cariSekolah(id); sorot(titik(s, s.nama_sekolah)); },
   ubah: ubahSekolah,
   hapus: async (id) => {
-    if (!confirm('Hapus ' + cariSekolah(id).nama_sekolah + ' beserta info dan fotonya?')) return;
+    if (!(await tanyaHapus('Hapus ' + cariSekolah(id).nama_sekolah + '?', 'Info dan foto sekolah ini ikut terhapus dan tidak bisa dikembalikan.'))) return;
     await kirim('DELETE', A + '/sekolah/' + id);
     tutupForm('sk-form');
     await muatSekolah();
@@ -245,7 +280,7 @@ saatKirim('ft-form', async (f) => {
   await segarkanFoto();
   beri('Foto ditambahkan.', 'ok');
 });
-saatKlik('ft-daftar', { hapus: async (id) => { if (confirm('Hapus foto ini?')) { await kirim('DELETE', A + '/foto/' + id); await segarkanFoto(); } } });
+saatKlik('ft-daftar', { hapus: async (id) => { if (await tanyaHapus('Hapus foto ini?')) { await kirim('DELETE', A + '/foto/' + id); await segarkanFoto(); } } });
 
 // ---------- Rumah ----------
 let rumah = [];
@@ -268,7 +303,7 @@ saatKlik('rm-daftar', {
   lihat: (id) => sorot(titik(cariRumah(id), cariRumah(id).kode_calon)),
   ubah: (id) => { $('rm-judul').textContent = 'Ubah rumah'; bukaForm('rm-form', { ...cariRumah(id), id }); },
   hapus: async (id) => {
-    if (!confirm('Hapus rumah ' + cariRumah(id).kode_calon + '?')) return;
+    if (!(await tanyaHapus('Hapus rumah ' + cariRumah(id).kode_calon + '?'))) return;
     await kirim('DELETE', A + '/rumah/' + id);
     tutupForm('rm-form');
     await muatRumah();
@@ -306,7 +341,7 @@ $('jl-bersih').addEventListener('click', () => { garis = []; gambarGaris(); });
 saatKlik('jl-daftar', {
   lihat: (id) => sorot(L.geoJSON(jalan.find((j) => j.id_jalan === id).geometry, { style: { color: '#db2777', weight: 5 } })),
   hapus: async (id) => {
-    if (!confirm('Hapus ruas jalan ini?')) return;
+    if (!(await tanyaHapus('Hapus ruas jalan ini?'))) return;
     await kirim('DELETE', A + '/jalan/' + id);
     sorotan.clearLayers();
     await muatJalan();
@@ -336,7 +371,7 @@ async function muatKecamatan() {
 saatKlik('kc-daftar', {
   lihat: (id) => sorot(L.geoJSON(kecamatan.find((k) => k.id_kecamatan === id).geometry, { style: { color: '#db2777', weight: 3 } })),
   hapus: async (id) => {
-    if (!confirm('Hapus Kecamatan ' + kecamatan.find((k) => k.id_kecamatan === id).nama_kecamatan + '? Rumah dan sekolah di dalamnya tidak ikut terhapus, tetapi tidak lagi punya kecamatan.')) return;
+    if (!(await tanyaHapus('Hapus Kecamatan ' + kecamatan.find((k) => k.id_kecamatan === id).nama_kecamatan + '?', 'Rumah dan sekolah di dalamnya tidak ikut terhapus, tetapi tidak lagi punya kecamatan.'))) return;
     await kirim('DELETE', A + '/kecamatan/' + id);
     sorotan.clearLayers();
     await muatKecamatan();
@@ -381,11 +416,15 @@ async function muatPilihan() {
   document.querySelectorAll('.lp-kecamatan').forEach((el) => { el.innerHTML = opsi; });
 }
 
-$('keluar').addEventListener('click', () => coba(async () => { await kirim('POST', '/keluar'); location.href = '/login'; }));
+$('keluar').addEventListener('click', () => coba(async () => {
+  if (!(await tanyaKeluar())) return;
+  await kirim('POST', '/keluar');
+  location.href = '/login';
+}));
 
 // ---------- Mulai ----------
 coba(async () => {
   await muatKecamatan();
   if (kecamatan.length) map.fitBounds(lapisKec.getBounds());
 });
-coba(muatVerifikasi);
+coba(() => muatVerifikasi(1));

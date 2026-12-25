@@ -41,7 +41,12 @@
     <section class="tab active" data-tab="verifikasi">
       <h2 class="tab-title">Verifikasi rumah</h2>
       <p class="sub">Cocokkan alamat dengan titik di peta, lalu setujui atau tolak.</p>
+      <div id="vr-status" class="pilihan" role="group" aria-label="Status verifikasi">
+        <button type="button" class="active" data-status="menunggu">Menunggu</button>
+        <button type="button" data-status="ditolak">Ditolak</button>
+      </div>
       <ul id="vr-daftar" class="list"></ul>
+      <div class="halaman" id="vr-halaman"></div>
     </section>
 
     <section class="tab" data-tab="sekolah">
