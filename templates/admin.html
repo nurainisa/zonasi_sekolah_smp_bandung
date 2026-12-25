@@ -33,6 +33,7 @@
     <button class="rail-btn" data-tab="kecamatan"><svg><use href="#i-map"/></svg><span>Kecamatan</span></button>
     <button class="rail-btn" data-tab="impor"><svg><use href="#i-upload"/></svg><span>Impor</span></button>
     <button class="rail-btn" data-tab="laporan"><svg><use href="#i-file"/></svg><span>Laporan</span></button>
+    <button class="rail-btn" data-tab="riwayat"><svg><use href="#i-riwayat"/></svg><span>Riwayat</span></button>
   </nav>
 
   <aside class="panel">
@@ -183,6 +184,18 @@
         <label class="field"><span>Kecamatan</span><select name="id_kecamatan" class="lp-kecamatan"></select></label>
         <button class="btn primary full">Unduh</button>
       </form>
+    </section>
+
+    <section class="tab" data-tab="riwayat">
+      <h2 class="tab-title">Riwayat aktivitas admin</h2>
+      <p class="sub">Catatan perubahan data oleh admin, dari yang terbaru. Catatan ini tidak bisa diubah dari aplikasi.</p>
+      <input type="search" class="saring" id="rw-cari" placeholder="Cari nama admin atau data" aria-label="Cari nama admin atau data">
+      <div class="dua">
+        <select class="saring" id="rw-aksi" aria-label="Aktivitas"><option value="">Semua aktivitas</option><option value="tambah">Menambah</option><option value="ubah">Mengubah</option><option value="hapus">Menghapus</option><option value="setujui">Menyetujui</option><option value="tolak">Menolak</option><option value="impor">Mengimpor</option></select>
+        <select class="saring" id="rw-jenis" aria-label="Jenis data"><option value="">Semua data</option><option value="sekolah">Sekolah</option><option value="foto">Foto sekolah</option><option value="rumah">Rumah</option><option value="jalan">Jalan</option><option value="kecamatan">Kecamatan</option></select>
+      </div>
+      <ul id="rw-daftar" class="list"></ul>
+      <div class="halaman" id="rw-halaman"></div>
     </section>
   </aside>
 

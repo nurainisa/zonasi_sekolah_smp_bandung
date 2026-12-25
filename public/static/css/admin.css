@@ -14,6 +14,7 @@
 .pilihan { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e7ecf3; }
 .pilihan button { flex: 1; padding: 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
 .pilihan button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.rincian { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .halaman { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .pesan.kotak { margin: 0; padding: 10px 14px; border-radius: 10px; background: #f1f5f9; font-weight: 600; position: sticky; top: 0; z-index: 5; }
 .pesan.kotak.ok { background: #ecfdf3; }
@@ -24,6 +25,11 @@
 .login { width: 100%; max-width: 400px; margin: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 18px; }
 .login .card { padding: 24px; }
 .login h1 { margin: 0 0 16px; font-size: 22px; }
+.sandi { position: relative; }
+.sandi input { padding-right: 46px !important; }
+.sandi input::-ms-reveal { display: none; }   /* tombol mata bawaan Edge */
+.sandi button { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.sandi button:hover { background: #f1f5f9; color: var(--ink); }
 .tukar { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
 .tukar button { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 700; cursor: pointer; }
 .kembali { color: var(--brand); font-weight: 600; text-align: center; }

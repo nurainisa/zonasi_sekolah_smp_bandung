@@ -63,6 +63,7 @@ Jalankan skrip ini berurutan di database yang sudah terisi (pgAdmin atau SQL Edi
 1. `sql/01_migrasi_admin_user.sql`: `osm_id` opsional, tabel `pengguna` dan favorit, kolom alamat/status/pemilik di `rumah`.
 2. `sql/02_info_sekolah.sql`: info 39 sekolah dan foto berlisensi bebas.
 3. `sql/03_tambahan_info_foto.sql`: NPSN opsional dan tempat menyimpan foto unggahan.
+4. `sql/04_riwayat_admin.sql`: catatan aktivitas admin.
 
 Tambahkan `SECRET_KEY` (teks acak yang panjang) di `.env` dan di Environment Variables Vercel. Contoh isi `.env` ada di `.env.example`. Buat kuncinya dengan `python -c "import secrets; print(secrets.token_hex(32))"`.
 

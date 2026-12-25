@@ -61,7 +61,7 @@ function gambarGaris() {
 
 // ---------- Tab dan formulir ----------
 let tabAktif = 'verifikasi';
-const muat = { verifikasi: () => muatVerifikasi(1), sekolah: muatSekolah, rumah: () => muatRumah(1), jalan: () => muatJalan(1), kecamatan: muatKecamatan, impor: () => {}, laporan: muatPilihan };
+const muat = { verifikasi: () => muatVerifikasi(1), sekolah: muatSekolah, rumah: () => muatRumah(1), jalan: () => muatJalan(1), kecamatan: muatKecamatan, impor: () => {}, laporan: muatPilihan, riwayat: () => muatRiwayat(1) };
 
 function bukaTab(nama) {
   tabAktif = nama;
@@ -415,6 +415,21 @@ async function muatPilihan() {
   const opsi = '<option value="">Semua</option>' + k.sort((a, b) => a.nama_kecamatan.localeCompare(b.nama_kecamatan)).map((x) => '<option value="' + x.id_kecamatan + '">' + esc(x.nama_kecamatan) + '</option>').join('');
   document.querySelectorAll('.lp-kecamatan').forEach((el) => { el.innerHTML = opsi; });
 }
+
+// ---------- Riwayat ----------
+const AKSI = { tambah: ['Menambah', 'green'], ubah: ['Mengubah', 'biru'], hapus: ['Menghapus', 'merah'], setujui: ['Menyetujui', 'green'], tolak: ['Menolak', 'merah'], impor: ['Mengimpor', 'biru'] };
+const JENIS = { sekolah: 'sekolah', foto: 'foto sekolah', rumah: 'rumah', jalan: 'jalan', kecamatan: 'kecamatan' };
+const waktu = (t) => new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
+
+async function muatRiwayat(hal) {
+  const d = await api(A + '/riwayat?' + new URLSearchParams({ q: $('rw-cari').value, aksi: $('rw-aksi').value, jenis: $('rw-jenis').value, halaman: hal }));
+  $('rw-daftar').innerHTML = d.data.map((r) => '<li class="tumpuk"><div><span class="chip ' + AKSI[r.aksi][1] + '">' + AKSI[r.aksi][0] + ' ' + JENIS[r.jenis] + '</span></div>' +
+    '<b>' + esc(r.nama_data) + '</b>' + (r.rincian ? '<div class="rincian">' + esc(r.rincian) + '</div>' : '') +
+    '<small>' + esc(r.nama_admin) + ' · ' + waktu(r.waktu) + '</small></li>').join('') || kosong('Belum ada aktivitas yang cocok.');
+  gambarHalaman('rw-halaman', d, hal, muatRiwayat);
+}
+saatKetik('rw-cari', () => muatRiwayat(1));
+['rw-aksi', 'rw-jenis'].forEach((id) => $(id).addEventListener('change', () => coba(() => muatRiwayat(1))));
 
 $('keluar').addEventListener('click', () => coba(async () => {
   if (!(await tanyaKeluar())) return;

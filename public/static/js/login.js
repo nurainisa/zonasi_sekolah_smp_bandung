@@ -3,6 +3,16 @@
 
 let daftar = false;
 
+// Tombol mata: tampilkan atau sembunyikan kata sandi yang sedang diketik.
+function lihatSandi(tampil) {
+  const label = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+  $('sandi').type = tampil ? 'text' : 'password';
+  $('mata').innerHTML = ikon(tampil ? 'i-mata-tutup' : 'i-mata');
+  $('mata').title = label;
+  $('mata').setAttribute('aria-label', label);
+}
+$('mata').addEventListener('click', () => { lihatSandi($('sandi').type === 'password'); $('sandi').focus(); });
+
 function gantiMode(modeDaftar) {
   daftar = modeDaftar;
   $('judul').textContent = $('kirim').textContent = daftar ? 'Daftar' : 'Masuk';
@@ -12,6 +22,7 @@ function gantiMode(modeDaftar) {
   $('nama').required = daftar;
   $('sandi').minLength = daftar ? 8 : 0;
   $('sandi').autocomplete = daftar ? 'new-password' : 'current-password';
+  lihatSandi(false);
   pesan($('pesan'), '');
 }
 $('tukar').addEventListener('click', () => gantiMode(!daftar));
@@ -19,6 +30,7 @@ $('tukar').addEventListener('click', () => gantiMode(!daftar));
 $('form-login').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('kirim').disabled = true;
+  lihatSandi(false);   // kembali tersembunyi sebelum dikirim, supaya tidak disimpan browser sebagai teks biasa
   try {
     if (daftar) {
       await kirim('POST', '/daftar', { nama: $('nama').value, email: $('email').value, sandi: $('sandi').value });
