@@ -66,11 +66,6 @@ def halaman_admin():
         return redirect('/peta')
     return render_template('admin.html', pengguna=pengguna)
 
-def masukkan_sesi(pengguna):
-    session.clear()
-    session['uid'] = pengguna['id_pengguna']
-    return jsonify(nama=pengguna['nama'], peran=pengguna['peran'])
-
 def cek_siap():
     if not current_app.config['LOGIN_SIAP']:
         raise InputSalah('Login belum aktif: isi SECRET_KEY di Environment Variables Vercel', 503)
@@ -88,11 +83,12 @@ def daftar():
         raise InputSalah('Kata sandi minimal 8 karakter')
     # Peran tidak pernah diambil dari input; akun baru selalu 'user'.
     baru = fetch_one('''INSERT INTO pengguna (nama, email, kata_sandi_hash) VALUES (%s, %s, %s)
-        ON CONFLICT (email) DO NOTHING RETURNING id_pengguna, nama, peran''',
+        ON CONFLICT (email) DO NOTHING RETURNING id_pengguna''',
         (nama, email, generate_password_hash(sandi)))
     if not baru:
         raise InputSalah('Email sudah terdaftar, silakan masuk', 409)
-    return masukkan_sesi(baru)
+    # Akun baru tidak langsung masuk; pengguna diarahkan ke formulir masuk.
+    return jsonify(status='ok'), 201
 
 @bp.post('/api/masuk')
 def masuk():
@@ -104,7 +100,9 @@ def masuk():
     cocok = check_password_hash(pengguna['kata_sandi_hash'] if pengguna else HASH_PALSU, sandi)
     if not pengguna or not cocok:
         raise InputSalah('Email atau kata sandi salah', 401)
-    return masukkan_sesi(pengguna)
+    session.clear()
+    session['uid'] = pengguna['id_pengguna']
+    return jsonify(nama=pengguna['nama'], peran=pengguna['peran'])
 
 @bp.post('/api/keluar')
 def keluar():
