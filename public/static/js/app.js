@@ -1,27 +1,15 @@
 // Frontend Peta Zonasi SMP Kota Bandung — memanggil API Flask di server yang sama.
 'use strict';
 
-const API = '/api';
-const $ = (id) => document.getElementById(id);
-const fmt = (n) => Number(n).toLocaleString('id-ID');
-const fmtJarak = (m) => (m >= 1000 ? (m / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' km' : fmt(Math.round(m)) + ' m');
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ikon = (id) => '<svg><use href="#' + id + '"/></svg>';
-
-async function api(path) {
-  const res = await fetch(API + path);
-  let body;
-  try { body = await res.json(); } catch { throw new Error('Respons server bukan JSON (' + res.status + ')'); }
-  if (!res.ok) throw new Error(body.error || body.message || 'Gagal memuat ' + path);
-  return body;
-}
-
+// Fungsi bantu ($, api, esc, fmt, petaDasar) ada di umum.js; fitur akun, pencarian, dan rute ada di user.js.
 function showError(el, err) {
   el.innerHTML = '<span class="error">' + esc(err.message || err) + '</span>';
 }
 
 // ---------- Navigasi tab ----------
+let tabAktif = 'ringkasan';
 function bukaTab(nama) {
+  tabAktif = nama;
   document.querySelectorAll('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === nama));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === nama));
   document.querySelector('.panel').scrollTop = 0;
@@ -35,23 +23,7 @@ document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('clic
 
 // ---------- Peta dasar ----------
 const map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([-6.915, 107.61], 12);
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-const esriTile = (svc, opsi = {}) => L.tileLayer(ESRI + svc + '/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, ...opsi });
-const basemap = {
-  // Peta OpenStreetMap standar: berwarna (taman hijau, air biru, jalan kuning/oranye), tanpa API key
-  berwarna: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }),
-  jalan: esriTile('World_Street_Map', { attribution: 'Peta &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }),
-  topografi: esriTile('World_Topo_Map', { attribution: 'Peta &copy; Esri, HERE, Garmin, USGS, &copy; OpenStreetMap contributors' }),
-  // Citra satelit + label nama tempat dan jalan di atasnya
-  satelit: L.layerGroup([
-    esriTile('World_Imagery', { attribution: 'Citra &copy; Esri, Maxar, Earthstar Geographics' }),
-    esriTile('Reference/World_Transportation', { opacity: 0.8 }),
-    esriTile('Reference/World_Boundaries_and_Places'),
-  ]),
-};
+const basemap = petaDasar();
 let basemapAktif = basemap.berwarna.addTo(map);
 document.querySelectorAll('#basemaps button').forEach((b) => b.addEventListener('click', () => {
   map.removeLayer(basemapAktif);
@@ -71,8 +43,9 @@ const layers = {
   zona: L.layerGroup(),
   terdekat: L.layerGroup(),
   jarak: L.layerGroup(),
+  saya: L.layerGroup(),
 };
-['zona', 'terdekat', 'jarak'].forEach((k) => layers[k].addTo(map));
+['zona', 'terdekat', 'jarak', 'saya'].forEach((k) => layers[k].addTo(map));
 
 const state = {
   sekolah: [],
@@ -227,28 +200,23 @@ async function muatJalan() {
   jalanDimuat = true;
 }
 
-function popupSekolah(s) {
-  const div = document.createElement('div');
-  div.innerHTML = '<div class="pop-title">' + esc(s.nama_sekolah) + '</div><div class="pop-sub">Jenjang ' + esc(s.jenjang) + ' · ID ' + s.id_sekolah + '</div>' +
-    '<button class="pop-btn">Tampilkan zona sekolah</button>';
-  div.querySelector('button').addEventListener('click', () => {
-    $('zn-sekolah').value = s.id_sekolah;
-    bukaTab('zonasi');
-    map.closePopup();
-    tampilkanZona();
-  });
-  return div;
-}
-
 async function muatSekolah() {
   state.sekolah = await api('/sekolah');
   const opsi = state.sekolah.map((s) => '<option value="' + s.id_sekolah + '">' + esc(s.nama_sekolah) + '</option>').join('');
   $('zn-sekolah').innerHTML = opsi;
   $('jr-sekolah').innerHTML = opsi;
+  $('rt-sekolah').innerHTML = opsi;
   state.sekolah.forEach((s) => {
     state.sekolahById.set(s.id_sekolah, s);
-    const m = L.marker([s.latitude, s.longitude], { icon: ikonSekolah(false), title: s.nama_sekolah, zIndexOffset: 1000 });
-    m.bindPopup(() => popupSekolah(s));
+    const m = L.marker([s.latitude, s.longitude], { icon: ikonSekolah(false), alt: s.nama_sekolah, zIndexOffset: 1000 });
+    m.bindPopup(() => {
+      // Kartu tidak boleh lebih tinggi dari peta; sisanya bisa digulir. Di HP kartu statistik disembunyikan dulu.
+      const hp = window.innerWidth <= 820;
+      m.getPopup().options.maxHeight = Math.max(150, map.getSize().y - (hp ? 80 : 150));
+      m.getPopup().options.autoPanPaddingTopLeft = [10, hp ? 10 : 85];
+      return popupSekolah(s);
+    }, { maxWidth: 300, minWidth: 260 });
+    pasangKartuHover(m, s);
     state.sekolahMarker.set(s.id_sekolah, m);
     layers.sekolah.addLayer(m);
   });
@@ -264,6 +232,7 @@ async function muatRumah() {
       const div = document.createElement('div');
       div.innerHTML = '<div class="pop-title">' + esc(r.kode_calon) + '</div><div class="pop-sub">Rumah calon siswa · ID ' + r.id_rumah + '</div>' +
         '<button class="pop-btn ghost">Hitung jarak ke sekolah</button>';
+      div.append(tombolFavorit('rumah', r.id_rumah));
       div.querySelector('button').addEventListener('click', () => {
         $('jr-rumah').value = r.id_rumah;
         bukaTab('jarak');
@@ -388,8 +357,15 @@ async function muatRanking() {
   }
 }
 
+map.on('popupopen popupclose', (e) => document.querySelector('.map-area').classList.toggle('ada-kartu', e.type === 'popupopen'));
+
 // ---------- Sekolah terdekat (klik peta) ----------
-map.on('click', (e) => { bukaTab('terdekat'); cariTerdekat(e.latlng); });
+map.on('click', (e) => {
+  if (tabAktif === 'rumahku' && state.pengguna) { pilihTitikRumah(e.latlng); return; }
+  if (tabAktif === 'rute') { pilihTitikAsal(e.latlng); return; }
+  bukaTab('terdekat');
+  cariTerdekat(e.latlng);
+});
 
 async function cariTerdekat(latlng) {
   const hasil = $('tk-hasil');
@@ -409,7 +385,8 @@ async function cariTerdekat(latlng) {
     L.circleMarker(latlng, { radius: 8, color: '#fff', weight: 3, fillColor: '#7a5af8', fillOpacity: 1 }).addTo(layers.terdekat);
     const namaKec = kec.nama_kecamatan ? 'Kec. ' + esc(kec.nama_kecamatan) : 'Di luar wilayah kecamatan';
     hasil.innerHTML = '<div class="muted">Titik dipilih</div><h3>' + lat + ', ' + lon + '</h3><span class="chip">' + namaKec + '</span>' +
-      '<ul class="list">' + dekat.map((s, i) => '<li><span class="num">' + (i + 1) + '</span><span class="name">' + esc(s.nama_sekolah) + '</span><span class="dist">' + fmtJarak(s.jarak_meter) + '</span></li>').join('') + '</ul>';
+      '<ul class="list">' + dekat.map((s, i) => '<li><span class="num">' + (i + 1) + '</span><span class="name">' + esc(s.nama_sekolah) + '</span><span class="dist">' + fmtJarak(s.jarak_meter) + '</span>' +
+        '<a class="mini" target="_blank" rel="noopener" href="' + esc(tautanRute(state.sekolahById.get(s.id_sekolah) || s, lat + ',' + lon)) + '">Rute</a></li>').join('') + '</ul>';
   } catch (err) {
     showError(hasil, err);
   }
@@ -444,13 +421,16 @@ async function hitungJarak() {
 }
 
 // ---------- Mulai ----------
-(async function init() {
+// Menunggu DOMContentLoaded supaya user.js sudah dimuat.
+document.addEventListener('DOMContentLoaded', async () => {
   if (!(await cekKoneksi())) return;
-  const hasil = await Promise.allSettled([muatStatistik(), muatKecamatan(), muatSekolah(), muatRumah(), muatRanking()]);
+  const hasil = await Promise.allSettled([muatStatistik(), muatKecamatan(), muatSekolah(), muatRumah(), muatRanking(), muatAkun()]);
   hasil.filter((h) => h.status === 'rejected').forEach((h) => console.error(h.reason));
+  siapkanRute();
+  gambarDaftarAkun();
   const gagal = hasil.find((h) => h.status === 'rejected');
   if (gagal) {
     $('status-db').textContent = 'Sebagian data gagal dimuat: ' + gagal.reason.message;
     $('status-db').className = 'pill err';
   }
-})();
+});
