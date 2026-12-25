@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Admin — ZonaSMP Bandung</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+{% include '_ikon.html' %}
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg><use href="#i-logo"/></svg></span>
+    <div><strong>ZonaSMP Bandung</strong><small>Halaman admin</small></div>
+  </div>
+  <div class="menu-akun" style="margin-left:auto">
+    <span class="nama">{{ pengguna.nama }}</span>
+    <a class="btn" href="/peta">Lihat peta</a>
+    <button class="btn" id="keluar">Keluar</button>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="rail" aria-label="Menu admin">
+    <button class="rail-btn active" data-tab="verifikasi"><svg><use href="#i-check"/></svg><span>Verifikasi</span><b id="lencana" class="lencana hidden"></b></button>
+    <button class="rail-btn" data-tab="sekolah"><svg><use href="#i-school"/></svg><span>Sekolah</span></button>
+    <button class="rail-btn" data-tab="rumah"><svg><use href="#i-home"/></svg><span>Rumah</span></button>
+    <button class="rail-btn" data-tab="jalan"><svg><use href="#i-road"/></svg><span>Jalan</span></button>
+    <button class="rail-btn" data-tab="kecamatan"><svg><use href="#i-map"/></svg><span>Kecamatan</span></button>
+    <button class="rail-btn" data-tab="impor"><svg><use href="#i-upload"/></svg><span>Impor</span></button>
+    <button class="rail-btn" data-tab="laporan"><svg><use href="#i-file"/></svg><span>Laporan</span></button>
+  </nav>
+
+  <aside class="panel">
+    <p id="pesan" class="pesan kotak" role="status"></p>
+
+    <section class="tab active" data-tab="verifikasi">
+      <h2 class="tab-title">Verifikasi rumah</h2>
+      <p class="sub">Cocokkan alamat dengan titik di peta, lalu setujui atau tolak.</p>
+      <ul id="vr-daftar" class="list"></ul>
+    </section>
+
+    <section class="tab" data-tab="sekolah">
+      <div class="judul-baris"><h2 class="tab-title">Sekolah</h2><button class="btn primary" id="sk-baru">Tambah sekolah</button></div>
+      <form id="sk-form" class="card hidden">
+        <div class="card-head"><h2 id="sk-judul">Tambah sekolah</h2></div>
+        <label class="field"><span>Nama sekolah</span><input type="text" name="nama_sekolah" maxlength="150" required></label>
+        <label class="field"><span>Tautan Google Maps</span><input type="url" name="url_google_maps" maxlength="1000" placeholder="https://www.google.com/maps/place/..."></label>
+        <button type="button" class="btn full" id="sk-ambil">Ambil titik dari tautan</button>
+        <p class="muted-kecil" style="margin-top:10px">Atau klik peta untuk menentukan titik sekolah.</p>
+        <div class="dua">
+          <label class="field"><span>Latitude</span><input type="text" inputmode="decimal" name="latitude" required></label>
+          <label class="field"><span>Longitude</span><input type="text" inputmode="decimal" name="longitude" required></label>
+          <label class="field"><span>Jenjang</span><select name="jenjang"><option>SMP</option><option>SMA</option></select></label>
+          <label class="field"><span>NPSN</span><input type="text" name="npsn" maxlength="8"></label>
+        </div>
+        <label class="field"><span>Alamat</span><input type="text" name="alamat" maxlength="300"></label>
+        <div class="dua">
+          <label class="field"><span>Kelurahan</span><input type="text" name="kelurahan" maxlength="100"></label>
+          <label class="field"><span>Kecamatan (alamat)</span><input type="text" name="kecamatan" maxlength="100"></label>
+          <label class="field"><span>Kode pos</span><input type="text" name="kode_pos" maxlength="10"></label>
+          <label class="field"><span>Akreditasi</span><input type="text" name="akreditasi" maxlength="30"></label>
+          <label class="field"><span>Telepon</span><input type="text" name="telepon" maxlength="50"></label>
+          <label class="field"><span>Email</span><input type="text" name="email" maxlength="150"></label>
+          <label class="field"><span>Jumlah siswa</span><input type="number" name="jumlah_siswa" min="0"></label>
+          <label class="field"><span>Jumlah guru</span><input type="number" name="jumlah_guru" min="0"></label>
+        </div>
+        <label class="field"><span>Situs web</span><input type="url" name="situs" maxlength="1000" placeholder="https://"></label>
+        <label class="field"><span>Catatan</span><input type="text" name="catatan" maxlength="500"></label>
+        <div class="row"><button class="btn primary">Simpan</button><button type="button" class="btn" data-tutup="sk-form">Batal</button></div>
+      </form>
+      <form id="ft-form" class="card hidden">
+        <div class="card-head"><h2>Foto sekolah</h2></div>
+        <ul id="ft-daftar" class="list" style="margin:0 0 12px"></ul>
+        <label class="field"><span>Unggah foto (JPG, PNG, WebP)</span><input type="file" id="ft-berkas" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="field"><span>Atau tautan foto</span><input type="url" id="ft-url" placeholder="https://"></label>
+        <label class="field"><span>Sumber foto dan lisensinya</span><input type="text" id="ft-atribusi" maxlength="300" required placeholder="Contoh: Foto: Kelompok 7, 2026"></label>
+        <p class="muted-kecil">Foto dari Google Maps tidak boleh disalin ke sini. Pakai foto sendiri atau foto berlisensi bebas.</p>
+        <button class="btn primary full">Tambah foto</button>
+      </form>
+      <input type="search" class="saring" id="sk-cari" placeholder="Cari nama sekolah" aria-label="Cari nama sekolah">
+      <ul id="sk-daftar" class="list"></ul>
+    </section>
+
+    <section class="tab" data-tab="rumah">
+      <div class="judul-baris"><h2 class="tab-title">Rumah</h2><button class="btn primary" id="rm-baru">Tambah rumah</button></div>
+      <form id="rm-form" class="card hidden">
+        <div class="card-head"><h2 id="rm-judul">Tambah rumah</h2></div>
+        <p class="muted-kecil">Klik peta untuk menentukan titik rumah.</p>
+        <div class="dua">
+          <label class="field"><span>Latitude</span><input type="text" inputmode="decimal" name="latitude" required></label>
+          <label class="field"><span>Longitude</span><input type="text" inputmode="decimal" name="longitude" required></label>
+        </div>
+        <label class="field"><span>Kode calon siswa</span><input type="text" name="kode_calon" maxlength="30" placeholder="Kosongkan untuk kode otomatis"></label>
+        <label class="field"><span>Alamat</span><textarea name="alamat" rows="2" maxlength="300"></textarea></label>
+        <div class="row"><button class="btn primary">Simpan</button><button type="button" class="btn" data-tutup="rm-form">Batal</button></div>
+      </form>
+      <div class="dua">
+        <input type="search" class="saring" id="rm-cari" placeholder="Cari kode atau alamat" aria-label="Cari kode atau alamat">
+        <select class="saring" id="rm-status" aria-label="Status"><option value="">Semua status</option><option value="disetujui">Disetujui</option><option value="menunggu">Menunggu</option><option value="ditolak">Ditolak</option></select>
+      </div>
+      <ul id="rm-daftar" class="list"></ul>
+      <div class="halaman" id="rm-halaman"></div>
+    </section>
+
+    <section class="tab" data-tab="jalan">
+      <div class="judul-baris"><h2 class="tab-title">Jalan</h2><button class="btn primary" id="jl-baru">Tambah jalan</button></div>
+      <form id="jl-form" class="card hidden">
+        <div class="card-head"><h2>Tambah jalan</h2></div>
+        <label class="field"><span>Nama jalan</span><input type="text" name="nama_jalan" maxlength="150"></label>
+        <label class="field"><span>Jenis jalan</span><select name="jenis_jalan">
+          <option value="primary">Jalan primer</option><option value="trunk">Jalan nasional</option><option value="motorway">Jalan tol</option>
+          <option value="secondary">Jalan sekunder</option><option value="tertiary">Jalan tersier</option><option value="residential">Jalan permukiman</option></select></label>
+        <p class="muted-kecil">Gambar jalurnya: klik peta berurutan mengikuti jalan. <b id="jl-titik">0 titik</b></p>
+        <div class="row"><button type="button" class="btn" id="jl-mundur">Hapus titik terakhir</button><button type="button" class="btn" id="jl-bersih">Ulangi</button></div>
+        <label class="field" style="margin-top:14px"><span>Atau unggah GeoJSON (LineString)</span><input type="file" id="jl-berkas" accept=".geojson,.json"></label>
+        <div class="row"><button class="btn primary">Simpan</button><button type="button" class="btn" data-tutup="jl-form">Batal</button></div>
+      </form>
+      <input type="search" class="saring" id="jl-cari" placeholder="Cari nama jalan" aria-label="Cari nama jalan">
+      <ul id="jl-daftar" class="list"></ul>
+      <div class="halaman" id="jl-halaman"></div>
+    </section>
+
+    <section class="tab" data-tab="kecamatan">
+      <h2 class="tab-title">Kecamatan</h2>
+      <form id="kc-form" class="card">
+        <div class="card-head"><h2>Tambah kecamatan</h2></div>
+        <label class="field"><span>Berkas GeoJSON (Polygon, EPSG:4326)</span><input type="file" id="kc-berkas" accept=".geojson,.json" required></label>
+        <label class="field"><span>Nama kecamatan</span><input type="text" name="nama_kecamatan" maxlength="100" placeholder="Kosongkan bila namanya ada di GeoJSON"></label>
+        <button class="btn primary full">Simpan kecamatan</button>
+      </form>
+      <ul id="kc-daftar" class="list"></ul>
+    </section>
+
+    <section class="tab" data-tab="impor">
+      <h2 class="tab-title">Impor data massal</h2>
+      <p class="sub">Unggah CSV atau Excel (.xlsx), maksimal 2.000 baris. Data diperiksa dulu sebelum disimpan.</p>
+      <form id="im-form" class="card">
+        <label class="field"><span>Jenis data</span><select id="im-jenis"><option value="sekolah">Sekolah</option><option value="rumah">Rumah calon siswa</option></select></label>
+        <a id="im-template" class="btn full" href="/api/admin/impor/sekolah/template">Unduh template Excel</a>
+        <label class="field" style="margin-top:14px"><span>Berkas</span><input type="file" id="im-berkas" accept=".csv,.xlsx" required></label>
+        <button class="btn primary full">Periksa berkas</button>
+      </form>
+      <div id="im-hasil" class="card hidden"></div>
+    </section>
+
+    <section class="tab" data-tab="laporan">
+      <h2 class="tab-title">Laporan Excel</h2>
+      <form class="card laporan" action="/api/admin/laporan/zona">
+        <div class="card-head"><h2>Urutan calon siswa terdekat</h2></div>
+        <label class="field"><span>Sekolah</span><select name="id_sekolah" id="lp-sekolah"></select></label>
+        <label class="field"><span>Radius zona (meter)</span><input type="number" name="radius" value="1500" min="100" max="10000" required></label>
+        <button class="btn primary full">Unduh</button>
+      </form>
+      <form class="card laporan" action="/api/admin/laporan/luar-zona">
+        <div class="card-head"><h2>Rumah di luar zona semua sekolah</h2></div>
+        <label class="field"><span>Radius zona (meter)</span><input type="number" name="radius" value="3000" min="100" max="10000" required></label>
+        <button class="btn primary full">Unduh</button>
+      </form>
+      <form class="card laporan" action="/api/admin/laporan/rekap-kecamatan">
+        <div class="card-head"><h2>Rekap sekolah dan calon siswa per kecamatan</h2></div>
+        <button class="btn primary full">Unduh</button>
+      </form>
+      <form class="card laporan" action="/api/admin/laporan/data-rumah">
+        <div class="card-head"><h2>Data rumah</h2></div>
+        <div class="dua">
+          <label class="field"><span>Kecamatan</span><select name="id_kecamatan" class="lp-kecamatan"></select></label>
+          <label class="field"><span>Status</span><select name="status"><option value="">Semua</option><option value="disetujui">Disetujui</option><option value="menunggu">Menunggu</option><option value="ditolak">Ditolak</option></select></label>
+        </div>
+        <button class="btn primary full">Unduh</button>
+      </form>
+      <form class="card laporan" action="/api/admin/laporan/data-sekolah">
+        <div class="card-head"><h2>Data sekolah</h2></div>
+        <label class="field"><span>Kecamatan</span><select name="id_kecamatan" class="lp-kecamatan"></select></label>
+        <button class="btn primary full">Unduh</button>
+      </form>
+    </section>
+  </aside>
+
+  <main class="map-area"><div id="map"></div></main>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/umum.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

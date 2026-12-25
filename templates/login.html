@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Masuk — ZonaSMP Bandung</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+{% include '_ikon.html' %}
+<main class="login">
+  <div class="brand">
+    <span class="logo"><svg><use href="#i-logo"/></svg></span>
+    <div><strong>ZonaSMP Bandung</strong><small>Sistem Informasi Geografis Zonasi Sekolah</small></div>
+  </div>
+  <form id="form-login" class="card" data-lanjut="{{ lanjut }}">
+    <h1 id="judul">Masuk</h1>
+    <label class="field hidden" id="f-nama"><span>Nama</span><input type="text" id="nama" maxlength="100" autocomplete="name"></label>
+    <label class="field"><span>Email</span><input type="email" id="email" maxlength="150" autocomplete="email" required></label>
+    <label class="field"><span>Kata sandi</span><input type="password" id="sandi" maxlength="200" autocomplete="current-password" required></label>
+    <button class="btn primary full" id="kirim">Masuk</button>
+    <p id="pesan" class="pesan" role="alert"></p>
+    <p class="tukar"><span id="tanya">Belum punya akun?</span> <button type="button" id="tukar">Daftar</button></p>
+  </form>
+  <a href="/peta" class="kembali">Lihat peta tanpa masuk</a>
+</main>
+<script src="{{ url_for('static', filename='js/umum.js') }}"></script>
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
