@@ -1,4 +1,5 @@
 import os
+from contextlib import contextmanager
 from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
@@ -17,3 +18,21 @@ def fetch_all(query, params=None):
         with conn.cursor() as cursor:
             cursor.execute(query, params)
             return cursor.fetchall()
+
+def fetch_one(query, params=None):
+    data = fetch_all(query, params)
+    return data[0] if data else None
+
+def execute(query, params=None):
+    """Jalankan INSERT/UPDATE/DELETE, kembalikan jumlah baris yang berubah."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(query, params)
+            return cursor.rowcount
+
+@contextmanager
+def transaksi():
+    """Beberapa perintah dalam satu transaksi: semua berhasil, atau semua dibatalkan."""
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            yield cursor

@@ -1,10 +1,17 @@
-from flask import Flask, jsonify, request, render_template
-from database import fetch_all
+from flask import Flask, Response, jsonify, request, render_template
 import psycopg
 import math
+import admin_api, auth, laporan, user_api
+from bantu import InputSalah, ambil_sekolah
+from database import fetch_all, fetch_one
 
 # static ada di public/static agar di Vercel dilayani CDN; lokal tetap jalan lewat Flask.
 app = Flask(__name__, static_folder='public/static', static_url_path='/static')
+app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024   # batas badan permintaan di Vercel 4,5 MB
+app.json.sort_keys = False
+auth.siapkan(app)
+for modul in (auth, user_api, admin_api, laporan):
+    app.register_blueprint(modul.bp)
 
 @app.route('/')
 def home():
@@ -22,18 +29,27 @@ def test_db():
 @app.route('/api/statistik')
 def statistik():
     return jsonify(fetch_all('''SELECT (SELECT COUNT(*) FROM sekolah) AS sekolah,
-        (SELECT COUNT(*) FROM rumah) AS rumah, (SELECT COUNT(*) FROM kecamatan) AS kecamatan,
+        (SELECT COUNT(*) FROM rumah WHERE status = 'disetujui') AS rumah, (SELECT COUNT(*) FROM kecamatan) AS kecamatan,
         (SELECT COUNT(*) FROM jalan_utama) AS jalan''')[0])
 
 @app.route('/api/sekolah')
 def sekolah():
-    return jsonify(fetch_all('''SELECT id_sekolah, nama_sekolah, jenjang,
-        ST_Y(lokasi) AS latitude, ST_X(lokasi) AS longitude FROM sekolah ORDER BY id_sekolah'''))
+    return jsonify(ambil_sekolah())
 
+# Foto yang diunggah admin disimpan di database.
+@app.route('/api/foto/<int:id_foto>')
+def foto(id_foto):
+    data = fetch_one('SELECT berkas, tipe_berkas FROM foto_sekolah WHERE id_foto = %s AND berkas IS NOT NULL', (id_foto,))
+    if not data:
+        return jsonify(error='Foto tidak ditemukan'), 404
+    return Response(data['berkas'], mimetype=data['tipe_berkas'],
+                    headers={'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff'})
+
+# Hanya rumah yang sudah disetujui admin yang tampil dan dihitung. Alamat tidak dibuka untuk umum.
 @app.route('/api/rumah')
 def rumah():
     return jsonify(fetch_all('''SELECT id_rumah, kode_calon, ST_Y(lokasi) AS latitude,
-        ST_X(lokasi) AS longitude FROM rumah ORDER BY id_rumah'''))
+        ST_X(lokasi) AS longitude FROM rumah WHERE status = 'disetujui' ORDER BY id_rumah'''))
 
 @app.route('/api/kecamatan')
 def kecamatan():
@@ -54,7 +70,7 @@ def jarak():
         return jsonify(error='ID rumah dan sekolah harus bilangan bulat positif'), 400
     data = fetch_all('''SELECT r.id_rumah, r.kode_calon, s.id_sekolah, s.nama_sekolah,
         ROUND(ST_Distance(r.lokasi::geography, s.lokasi::geography)::numeric, 2)::float AS jarak_meter
-        FROM rumah r CROSS JOIN sekolah s WHERE r.id_rumah = %s AND s.id_sekolah = %s''', (rid, sid))
+        FROM rumah r CROSS JOIN sekolah s WHERE r.id_rumah = %s AND s.id_sekolah = %s AND r.status = 'disetujui' ''', (rid, sid))
     if not data:
         return jsonify(error='Data tidak ditemukan'), 404
     return jsonify(data[0])
@@ -93,7 +109,7 @@ def zonasi():
         return jsonify(error='Radius harus lebih dari 0 dan maksimal 3000 meter'), 400
     data = fetch_all('''SELECT s.id_sekolah, s.nama_sekolah, ST_Y(s.lokasi) AS latitude,
         ST_X(s.lokasi) AS longitude, COUNT(r.id_rumah) AS jumlah_rumah
-        FROM sekolah s LEFT JOIN rumah r ON ST_DWithin(s.lokasi::geography, r.lokasi::geography, %s)
+        FROM sekolah s LEFT JOIN rumah r ON ST_DWithin(s.lokasi::geography, r.lokasi::geography, %s) AND r.status = 'disetujui'
         GROUP BY s.id_sekolah, s.nama_sekolah, s.lokasi ORDER BY jumlah_rumah DESC, s.id_sekolah''', (radius,))
     return jsonify(radius_meter=radius, data=data)
 
@@ -107,7 +123,7 @@ def rumah_zona():
         return jsonify(error='Sekolah tidak ditemukan'), 404
     data = fetch_all('''SELECT r.id_rumah, r.kode_calon, ST_Y(r.lokasi) AS latitude, ST_X(r.lokasi) AS longitude,
         ROUND(ST_Distance(r.lokasi::geography, s.lokasi::geography)::numeric, 2)::float AS jarak_meter
-        FROM sekolah s JOIN rumah r ON ST_DWithin(s.lokasi::geography, r.lokasi::geography, %s)
+        FROM sekolah s JOIN rumah r ON ST_DWithin(s.lokasi::geography, r.lokasi::geography, %s) AND r.status = 'disetujui'
         WHERE s.id_sekolah = %s ORDER BY jarak_meter, r.id_rumah''', (radius, sid))
     return jsonify(radius_meter=radius, jumlah_rumah=len(data), data=data)
 
@@ -126,25 +142,38 @@ def lokasi_kecamatan():
 @app.route('/api/rumah-per-kecamatan')
 def rumah_per_kecamatan():
     return jsonify(fetch_all('''SELECT k.id_kecamatan, k.nama_kecamatan, COUNT(r.id_rumah) AS jumlah_rumah
-        FROM kecamatan k LEFT JOIN rumah r ON ST_Contains(k.batas, r.lokasi)
+        FROM kecamatan k LEFT JOIN rumah r ON ST_Contains(k.batas, r.lokasi) AND r.status = 'disetujui'
         GROUP BY k.id_kecamatan, k.nama_kecamatan ORDER BY jumlah_rumah DESC'''))
 
 # Query 5: rumah di luar radius 3 km dari semua sekolah.
 @app.route('/api/luar-zona')
 def luar_zona():
     data = fetch_all('''SELECT r.id_rumah, r.kode_calon, ST_Y(r.lokasi) AS latitude, ST_X(r.lokasi) AS longitude
-        FROM rumah r WHERE NOT EXISTS (SELECT 1 FROM sekolah s
+        FROM rumah r WHERE r.status = 'disetujui' AND NOT EXISTS (SELECT 1 FROM sekolah s
         WHERE ST_DWithin(r.lokasi::geography, s.lokasi::geography, 3000)) ORDER BY r.id_rumah''')
     return jsonify(radius_meter=3000, jumlah_rumah=len(data), data=data)
 
 @app.route('/api/cakupan')
 def cakupan():
     return jsonify(fetch_all('''WITH status_rumah AS (SELECT r.id_rumah, EXISTS (SELECT 1 FROM sekolah s
-        WHERE ST_DWithin(r.lokasi::geography, s.lokasi::geography, 3000)) AS terjangkau FROM rumah r)
+        WHERE ST_DWithin(r.lokasi::geography, s.lokasi::geography, 3000)) AS terjangkau FROM rumah r
+        WHERE r.status = 'disetujui')
         SELECT COUNT(*) AS total_rumah, COUNT(*) FILTER (WHERE terjangkau) AS rumah_terjangkau,
         COUNT(*) FILTER (WHERE NOT terjangkau) AS rumah_tidak_terjangkau,
         ROUND(100.0 * COUNT(*) FILTER (WHERE terjangkau) / NULLIF(COUNT(*), 0), 2)::float AS persentase_cakupan
         FROM status_rumah''')[0])
+
+@app.errorhandler(InputSalah)
+def input_salah(error):
+    return jsonify(error=str(error)), error.kode
+
+@app.errorhandler(413)
+def terlalu_besar(error):
+    return jsonify(error='Berkas terlalu besar, maksimal 4 MB'), 413
+
+@app.errorhandler(psycopg.errors.UniqueViolation)
+def data_ganda(error):
+    return jsonify(error='Data dengan nama, kode, atau NPSN yang sama sudah ada'), 409
 
 @app.errorhandler(psycopg.Error)
 def database_error(error):

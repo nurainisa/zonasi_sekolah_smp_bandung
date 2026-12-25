@@ -57,3 +57,24 @@ Sintaks Python diperiksa, tetapi koneksi dan eksekusi SQL harus diuji pada Postg
 
 ## Hosting gratis (Vercel + Neon)
 Database di Neon (PostGIS), aplikasi di Vercel (paket Hobby, tanpa kartu). Folder `public/` dilayani CDN Vercel; `vercel.json` memilih region Singapura. Isi Environment Variables di Vercel: DB_HOST, DB_PORT=5432, DB_NAME=neondb, DB_USER, DB_PASSWORD, PGSSLMODE=require.
+
+## Login, admin, dan user
+Jalankan skrip ini berurutan di database yang sudah terisi (pgAdmin atau SQL Editor Neon) **sebelum** memasang kode baru. Semuanya aman dijalankan ulang dan tidak menghapus data lama.
+1. `sql/01_migrasi_admin_user.sql`: `osm_id` opsional, tabel `pengguna` dan favorit, kolom alamat/status/pemilik di `rumah`.
+2. `sql/02_info_sekolah.sql`: info 39 sekolah dan foto berlisensi bebas.
+3. `sql/03_tambahan_info_foto.sql`: NPSN opsional dan tempat menyimpan foto unggahan.
+
+Tambahkan `SECRET_KEY` (teks acak yang panjang) di `.env` dan di Environment Variables Vercel. Contoh isi `.env` ada di `.env.example`. Buat kuncinya dengan `python -c "import secrets; print(secrets.token_hex(32))"`.
+
+Admin pertama: daftar lewat `/login`, lalu jalankan `UPDATE pengguna SET peran = 'admin' WHERE email = 'emailmu';`. Halaman admin ada di `/admin`.
+
+| Berkas | Isi |
+| --- | --- |
+| `auth.py` | daftar, masuk, keluar, pembatasan peran |
+| `user_api.py` | rumah milik user dan favorit |
+| `admin_api.py` | CRUD sekolah dan rumah, verifikasi, jalan, kecamatan, impor |
+| `impor.py`, `laporan.py` | baca CSV/Excel, buat laporan Excel |
+| `bantu.py` | validasi input dan query sekolah lengkap |
+| `public/static/js/umum.js`, `user.js`, `login.js`, `admin.js` | kode halaman |
+
+Rumah dari user berstatus `menunggu` dan baru ikut tampil serta dihitung setelah disetujui admin. Alamat rumah hanya terlihat oleh pemilik dan admin. Tautan Google Maps memakai Maps URLs, jadi tidak perlu API key.
